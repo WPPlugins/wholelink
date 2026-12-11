@@ -9,7 +9,7 @@
  * Plugin Name:       Wholelink - Make Group, Column and Cover Blocks Clickable
  * Plugin URI:        https://measuredcode.com/work/wholelink/
  * Description:       Turns a whole Group, Row, Column or Cover block into one link, including post cards in a Query Loop, without JavaScript on the front end.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Mykyta Dudariev
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WHOLELINK_VERSION', '1.0.0' );
+define( 'WHOLELINK_VERSION', '1.1.0' );
 define( 'WHOLELINK_PLUGIN_FILE', __FILE__ );
 define( 'WHOLELINK_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WHOLELINK_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

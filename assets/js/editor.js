@@ -341,4 +341,50 @@
 	}, 'withWholelinkSettings' );
 
 	wp.hooks.addFilter( 'editor.BlockEdit', 'wholelink/link-settings', withLinkSettings );
+
+	// Drawn just outside the block's edge: a Cover's positioned image paints over anything inside it.
+	var MARKER = { outline: '1px dashed var(--wp-admin-theme-color, #3858e9)', outlineOffset: '0' };
+
+	// Query Loop iterations other than the active one are previews without the post template above them.
+	function isPreview( settings ) {
+		// Reading the old key directly logs a deprecation since WordPress 6.8.
+		return 'isPreviewMode' in settings ? !! settings.isPreviewMode : !! settings.__unstableIsPreviewMode;
+	}
+
+	var withLinkMarker = wp.compose.createHigherOrderComponent( function ( BlockListBlock ) {
+		function MarkedBlock( props ) {
+			var link = props.attributes.wholelink || {};
+			var clientId = props.clientId;
+			var marked = wp.data.useSelect(
+				function ( select ) {
+					if ( ! link.url && ! link.post ) {
+						return false;
+					}
+					var store = select( 'core/block-editor' );
+					if ( store.isBlockSelected( clientId ) ) {
+						return false;
+					}
+					if ( link.url ) {
+						return true;
+					}
+					return store.getBlockParentsByBlockName( clientId, 'core/post-template' ).length > 0 || isPreview( store.getSettings() );
+				},
+				[ clientId, link.url, link.post ]
+			);
+
+			if ( ! marked ) {
+				return el( BlockListBlock, props );
+			}
+			var wrapperProps = props.wrapperProps || {};
+			return el( BlockListBlock, Object.assign( {}, props, {
+				wrapperProps: Object.assign( {}, wrapperProps, { style: Object.assign( {}, wrapperProps.style, MARKER ) } ),
+			} ) );
+		}
+
+		return function ( props ) {
+			return el( BLOCKS.indexOf( props.name ) === -1 ? BlockListBlock : MarkedBlock, props );
+		};
+	}, 'withWholelinkMarker' );
+
+	wp.hooks.addFilter( 'editor.BlockListBlock', 'wholelink/link-marker', withLinkMarker );
 } )( window.wp );

@@ -2,9 +2,9 @@
 Contributors: mykytadudariev, measuredcode
 Tags: clickable group block, clickable cover block, clickable column block, query loop, block link
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ The block editor has no setting for this: a link can wrap text or a button, but 
 * **Link to a page or URL.** Select a Group, Row, Stack, Grid, Column or Cover block, press the link button in the block toolbar and search for a page or post, or paste any URL. It is the same link box as on the Button block. You can also use **Add link** under **Whole block link** in the block settings.
 * **Clickable Query Loop cards.** Inside a Query Loop post template, select the Group that holds a post, press the link button and choose **Link to this post** at the top. Each card then links to its own post.
 * **Link options.** Open the link in a new tab or mark it nofollow or sponsored under **Advanced** in the link box, as on the Button block. Set a label for screen readers in the block settings.
+* **See which blocks are links.** In the editor a linked block has a thin dashed outline, so you can check a page of cards without selecting each one. Visitors never see it.
 
 **What visitors get**
 
@@ -72,6 +73,14 @@ Nothing breaks. The blocks open in the editor without "unexpected or invalid con
 
 It works with block themes and classic themes, as long as the theme shows the block editor's Group, Column and Cover blocks. Its few lines of CSS load only on pages with a linked block. With a classic theme on WordPress before 6.9 they load at the end of the page, which works the same.
 
+= Can I turn off the underline on hover? =
+
+Yes, with one line in Additional CSS (Appearance > Customize with a classic theme, Styles in the Site Editor with a block theme):
+
+`body .wholelink-is-linked:hover :is(h1, h2, h3, h4, h5, h6) { text-decoration: none; }`
+
+Keyboard users still get the underline and the focus outline when they tab to the block.
+
 = Does it add JavaScript to my site? =
 
 Only in the block editor. On the front end the link is plain HTML with a few lines of CSS.
@@ -83,5 +92,14 @@ Only in the block editor. On the front end the link is plain HTML with a few lin
 
 == Changelog ==
 
+= 1.1.0 =
+* Linked blocks have a dashed outline in the editor, so you can see which blocks are links without selecting them.
+* FAQ: how to turn off the heading underline on hover.
+
 = 1.0.0 =
 * Initial release.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Linked blocks now have a dashed outline in the editor, so you can see which blocks are links without selecting them. Nothing changes on your site.
