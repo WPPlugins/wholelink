@@ -65,11 +65,68 @@
 	background: none;
 }
 
-.wholelink-is-linked:hover :is(h1, h2, h3, h4, h5, h6) {
+/* The other effects are excluded inside :where(), so site CSS written against the plain hover rule keeps winning. */
+.wholelink-is-linked:where(:not(.wholelink-hover-lift, .wholelink-hover-none)):hover :is(h1, h2, h3, h4, h5, h6) {
 	text-decoration: underline;
 }
 
 /* Separate rule, so browsers without :has() still keep the hover underline. */
 .wholelink-is-linked:has(> .wholelink-link:focus-visible) :is(h1, h2, h3, h4, h5, h6) {
 	text-decoration: underline;
+}
+
+/* A shadow set on the block is an inline style, so it wins and the block only moves. */
+.wholelink-hover-lift:hover {
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.wholelink-hover-lift:has(> .wholelink-link:focus-visible) {
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wholelink-hover-lift {
+		transition: translate 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	/* Only the shadow where moving would show: a Cover clips the strip below, and a fixed background jumps in a moved block. */
+	.wholelink-hover-lift:where(:not(.wp-block-cover, [style*="background-attachment:fixed"], :has(.has-parallax, [style*="background-attachment:fixed"]))):is(:hover, :has(> .wholelink-link:focus-visible)) {
+		translate: 0 -4px;
+	}
+
+	/* Fills the strip the block moves away from, borders and rounded corners included, so the pointer at the bottom edge does not make it flicker. */
+	.wholelink-hover-lift:where(:not(.wp-block-cover, [style*="background-attachment:fixed"], :has(.has-parallax, [style*="background-attachment:fixed"]))):hover > .wholelink-link {
+		box-sizing: content-box;
+		height: calc(100% + 4px);
+		inset-block-end: auto;
+		border: inherit;
+		border-block-start: 0;
+		border-color: transparent;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	/* The link starts inside the block's side borders; each of these is as wide as one border and sits over it. */
+	.wholelink-hover-lift:where(:not(.wp-block-cover, [style*="background-attachment:fixed"], :has(.has-parallax, [style*="background-attachment:fixed"]))):hover > .wholelink-link::before,
+	.wholelink-hover-lift:where(:not(.wp-block-cover, [style*="background-attachment:fixed"], :has(.has-parallax, [style*="background-attachment:fixed"]))):hover > .wholelink-link::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		box-sizing: content-box;
+		width: 0;
+		height: 100%;
+		border-bottom: inherit;
+	}
+
+	.wholelink-hover-lift > .wholelink-link::before {
+		right: 100%;
+		border-left: inherit;
+		translate: -100% 0;
+	}
+
+	.wholelink-hover-lift > .wholelink-link::after {
+		left: 100%;
+		border-right: inherit;
+		translate: 100% 0;
+	}
 }

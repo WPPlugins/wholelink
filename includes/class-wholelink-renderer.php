@@ -10,11 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Adds an overlay link to Group, Column and Cover blocks that carry the wholelink attribute.
+ * Adds an overlay link to the supported blocks that carry the wholelink attribute.
  */
 class Wholelink_Renderer {
 
-	const BLOCKS = array( 'core/group', 'core/column', 'core/cover' );
+	const BLOCKS = array( 'core/group', 'core/column', 'core/cover', 'core/media-text' );
+
+	// The heading underline is the default and is stored as no value.
+	const HOVER_EFFECTS = array( 'lift', 'none' );
 
 	const STYLE_HANDLE = 'wholelink';
 
@@ -70,7 +73,7 @@ class Wholelink_Renderer {
 		/**
 		 * Filters the blocks that can be made one link; blocks other than the defaults are untested.
 		 *
-		 * @param string[] $blocks Block names, by default core/group, core/column and core/cover.
+		 * @param string[] $blocks Block names, by default core/group, core/column, core/cover and core/media-text.
 		 */
 		$blocks       = apply_filters( 'wholelink_supported_blocks', self::BLOCKS );
 		self::$blocks = array_values( array_unique( array_filter( (array) $blocks, 'is_string' ) ) );
@@ -176,6 +179,9 @@ class Wholelink_Renderer {
 		$processor = new WP_HTML_Tag_Processor( $block_content );
 		$processor->next_tag();
 		$processor->add_class( 'wholelink-is-linked' );
+		if ( isset( $settings['hover'] ) && in_array( $settings['hover'], self::HOVER_EFFECTS, true ) ) {
+			$processor->add_class( 'wholelink-hover-' . $settings['hover'] );
+		}
 		$html = $processor->get_updated_html();
 
 		if ( ! preg_match( '#</' . preg_quote( $tag, '#' ) . '\s*>(?:\s|<!--.*?-->)*$#is', $html, $closer, PREG_OFFSET_CAPTURE ) ) {

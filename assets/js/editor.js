@@ -1,5 +1,5 @@
 /**
- * Block editor: adds a whole-block link setting to Group, Column and Cover blocks.
+ * Block editor: adds a whole-block link setting to the supported blocks.
  */
 ( function ( wp ) {
 	var el = wp.element.createElement;
@@ -10,7 +10,7 @@
 	var components = wp.components;
 
 	// The server's list, including blocks added with the wholelink_supported_blocks filter.
-	var BLOCKS = window.wholelinkEditor && window.wholelinkEditor.blocks ? window.wholelinkEditor.blocks : [ 'core/group', 'core/column', 'core/cover' ];
+	var BLOCKS = window.wholelinkEditor && window.wholelinkEditor.blocks ? window.wholelinkEditor.blocks : [ 'core/group', 'core/column', 'core/cover', 'core/media-text' ];
 	var LinkControl = blockEditor.LinkControl || blockEditor.__experimentalLinkControl;
 
 	wp.hooks.addFilter( 'blocks.registerBlockType', 'wholelink/attribute', function ( settings, name ) {
@@ -269,6 +269,23 @@
 					value: link.label || '',
 					onChange: function ( value ) {
 						update( { label: value } );
+					},
+				} ),
+				el( components.SelectControl, {
+					key: 'hover',
+					__nextHasNoMarginBottom: true,
+					label: __( 'Hover effect', 'wholelink' ),
+					help: props.name === 'core/cover'
+						? __( 'Shown on the site, not in the editor. On a Cover, Lift adds only the shadow.', 'wholelink' )
+						: __( 'Shown on the site, not in the editor.', 'wholelink' ),
+					value: link.hover || '',
+					options: [
+						{ value: '', label: __( 'Underline headings', 'wholelink' ) },
+						{ value: 'lift', label: __( 'Lift', 'wholelink' ) },
+						{ value: 'none', label: __( 'None', 'wholelink' ) },
+					],
+					onChange: function ( value ) {
+						update( { hover: value } );
 					},
 				} )
 			);
